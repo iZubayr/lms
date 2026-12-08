@@ -37,3 +37,20 @@ export const updateTeacherSchema = Joi.object({
   linkedin: Joi.string().uri(),
   github: Joi.string().uri(),
 });
+export const loginSchema=Joi.object({
+  phone: Joi.string().pattern(/^998(9[012345789]|3[3]|7[1]|8[8]|5[0])[0-9]{7}$/).required(),
+  password: Joi.string().min(6).max(20).required()
+})
+export const regisSchema=Joi.object({
+  fullname: Joi.string().min(3).required(),
+  phone: Joi.string().pattern(/^998(9[012345789]|3[3]|7[1]|8[8]|5[0])[0-9]{7}$/).required(),
+  password: Joi.string().min(6).max(20).required()
+})
+export const updateCourseSchema =Joi.object({
+  name: Joi.string().min(3),
+  price: Joi.string().min(3)
+})
+export const createCourseSchema =Joi.object({
+  name: Joi.string().min(3).required(),
+  price: Joi.string().min(3).required()
+})

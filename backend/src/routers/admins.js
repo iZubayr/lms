@@ -1,12 +1,14 @@
 import express from "express"
 import adminControllers from "../controllers/admins.js"
 import middleware from "../middlewares/validations.js"
+import authGuard from "../middlewares/auth.guard.js"
+import roleGuard from "../middlewares/role.guard.js"
 const adminRouters=express.Router()
 
 adminRouters
-    .post('/api/v1/admins',middleware.createAdminSchema,adminControllers.createAdmin)
-    .get('/api/v1/admins',adminControllers.getAdmins)
-    .delete('/api/v1/admins/:adminId',adminControllers.deleteAdmin)
-    .put('/api/v1/adminUpdate/:adminId',middleware.updateAdminSchema,adminControllers.updateAdmin)
+    .post('/admins',authGuard,roleGuard('admin'),middleware.createAdminSchema,adminControllers.createAdmin)
+    .get('/admins',authGuard,roleGuard('admin'),adminControllers.getAdmins)
+    .delete('/admins/:adminId',authGuard,roleGuard('admin'),adminControllers.deleteAdmin)
+    .put('/admins/:adminId',authGuard,roleGuard('admin'),middleware.updateAdminSchema,adminControllers.updateAdmin)
 
 export default adminRouters
