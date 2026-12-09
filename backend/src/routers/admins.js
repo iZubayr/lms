@@ -6,7 +6,7 @@ import roleGuard from "../middlewares/role.guard.js"
 const adminRouters=express.Router()
 
 adminRouters
-    .post('/admins',authGuard,roleGuard('admin'),middleware.createAdminSchema,adminControllers.createAdmin)
+    .post('/admins',middleware.createAdminSchema,adminControllers.createAdmin)
     .get('/admins',authGuard,roleGuard('admin'),adminControllers.getAdmins)
     .delete('/admins/:adminId',authGuard,roleGuard('admin'),adminControllers.deleteAdmin)
     .put('/admins/:adminId',authGuard,roleGuard('admin'),middleware.updateAdminSchema,adminControllers.updateAdmin)
