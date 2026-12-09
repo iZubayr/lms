@@ -1,12 +1,14 @@
 import express from "express";
 import lessonsControllers from "../controllers/lessons.js";
-import middleware from "../middlewares/validations.js";
+import authGuard from "../middlewares/auth.guard.js"
+import roleGuard from "../middlewares/role.guard.js"
+
 const lessonsRouter = express.Router();
 
 lessonsRouter
-    .get("/getLessons", lessonsControllers.getLessons)
-    // .post("/createLesson", middleware.createLessonSchema, lessonsControllers.createLesson)
-    // .delete("/deleteLesson/:lessonId", lessonsControllers.deleteLesson)
-    // .patch("/updateLesson/:lessonId", middleware.updateLessonSchema, lessonsControllers.updateLesson);
+    .get("/getLessons/:sectionId", lessonsControllers.getLessons)
+    .post("/createLesson",authGuard,roleGuard('teacher'), lessonsControllers.createLesson)
+    .delete("/deleteLesson/:lessonId",authGuard,roleGuard('teacher'), lessonsControllers.deleteLesson)
+    .patch("/updateLesson/:lessonId",authGuard,roleGuard('teacher'), lessonsControllers.updateLesson);
 
 export default lessonsRouter;

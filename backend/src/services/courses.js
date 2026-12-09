@@ -53,10 +53,11 @@ class CoursesServices{
     async deleteCourse(req, next){
         try {
             const {courseId}=req.params
-            let resData = await pool.query('delete from courses where id=$1',[courseId])
+            let resData = await pool.query('select * from courses where id=$1',[courseId])
             if(!resData.rows.length){
                 return next(new NotFoundError(404,"Bunday kurs topilmadi!"))
             }
+            await pool.query('delete from courses where id=$1',[courseId])
             return{
                 status:200,
                 message:"Kurs o'chirildi."

@@ -48,9 +48,17 @@ export const regisSchema=Joi.object({
 })
 export const updateCourseSchema =Joi.object({
   name: Joi.string().min(3),
-  price: Joi.string().min(3)
+  description: Joi.string().min(3),
+  level: Joi.string(),
+  price: Joi.number(),
+  categories_id: Joi.number(),
+  allowed: Joi.boolean()
 })
 export const createCourseSchema =Joi.object({
   name: Joi.string().min(3).required(),
-  price: Joi.string().min(3).required()
+  description: Joi.string().min(3),
+  level: Joi.string(),
+  price: Joi.number().required(),
+  categories_id: Joi.number(),
+  allowed: Joi.boolean()
 })
