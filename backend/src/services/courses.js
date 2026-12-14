@@ -1,6 +1,6 @@
 import pool from "../config/db.js";
 import {extname, join} from "path"
-import { InternalServerError, NotFoundError,UnSupportedError } from "../utils/error.js";
+import { BadRequestError, InternalServerError, NotFoundError,UnSupportedError } from "../utils/error.js";
 class CoursesServices{
     async getCourses(next){
         try {
@@ -53,11 +53,12 @@ class CoursesServices{
     async deleteCourse(req, next){
         try {
             const {courseId}=req.params
-            let resData = await pool.query('select * from courses where id=$1',[courseId])
+            const {id}=req.user
+            let resData = await pool.query('select * from courses where id=$1 and teacher_id=$2',[courseId,id])
             if(!resData.rows.length){
                 return next(new NotFoundError(404,"Bunday kurs topilmadi!"))
             }
-            await pool.query('delete from courses where id=$1',[courseId])
+            await pool.query('delete from courses where id=$1 and teacher_id=$2',[courseId,id])
             return{
                 status:200,
                 message:"Kurs o'chirildi."
@@ -69,19 +70,38 @@ class CoursesServices{
     async updateCourse(req, next){
         try {
             const {courseId}=req.params
-            let existId = await pool.query('select id from courses where id=$1',[courseId])
+            const {id}=req.user
+            let existId = await pool.query('select id from courses where id=$1 and teacher_id=$2',[courseId,id])
             if(!existId.rows.length){
                 return next(new NotFoundError(404,"Bunday kurs topilmadi!"))
             }
-            let str =""
-            for(let key in req.body){
-                str+= `${key}='${req.body[key]}',`
+            if(!req.body.categories_id){
+                return next(new NotFoundError(404,"Kategoriya kiritilmadi!"))
             }
-            let s=str.split("")
-            s.splice(s.length-1,1)
-            s=s.join("")
+            let categorie=await pool.query('select id from categories where id=$1',req.body.categories_id)
+            if(!categorie){
+                return next(new NotFoundError(404,"Bu kategoriya topilmadi!"))
+            }
+            let existCourseCategorie=await pool.query('select id from courses where id=$1 and teacher_id=$2 and categories_id=$3',[courseId,id,req.body.categories_id])
+            if(!existCourseCategorie){
+                return next(new NotFoundError(404,"Bu kategoriyada kurs topilmadi"))
+            }
             
-            await pool.query(`update courses set ${s} where id=$1`,[courseId])
+
+            let set=[]
+            let values=[courseId,id]
+            for(const el in req.body){
+                const value=req.body[el]
+                if(value == undefined) continue;
+                values.push(value)
+                set.push(`${el}=$${values.length}`)
+            }
+            if(set.length==0){
+                return next(new BadRequestError(400, "Yangilash uchun ma'lumotlar kiritilishi shart!"))
+            }
+            set=set.join(", ")
+
+            await pool.query(`update courses set ${set} where id=$1 and teacher_id=$2`,values)
             return{
                 status:200,
                 message:"Kurs ma'lumotlari yangilandi!"
